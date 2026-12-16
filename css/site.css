@@ -143,11 +143,13 @@ kbd{display:inline-grid;place-items:center;min-width:36px;height:36px;padding:0 
 #eggcident .pause{left:16px;bottom:16px}
 
 /* Mysa + tool */
-.pair{display:grid;grid-template-columns:1fr 1fr}
-.pair>div{padding:clamp(48px,6vw,96px) var(--gut);display:grid;gap:30px;align-content:space-between}
-#mysa{background:#a9c8f0}#uifx{background:#17111f}
-.pair img{width:100%;max-width:600px;border-radius:22px;border:6px solid var(--ink)}.dark.pairdark img{border-color:#fff}
-.pair h2{font-size:clamp(50px,6.4vw,100px)}
+#mysa{background:linear-gradient(#2fdcff,#b4cdff)}
+#mysa h2 img{width:min(100%,600px);margin-left:-14px}
+.grid{width:min(100%,520px);margin-inline:auto}
+.grid use{transition:scale .2s cubic-bezier(.3,2.2,.5,1);transform-box:fill-box;transform-origin:center}.grid use:hover{scale:1.14}
+#uifx{background:#17111f}
+#uifx h2{font-size:clamp(50px,6.4vw,100px)}
+#uifx img{border-radius:22px;border:6px solid #fff}
 
 /* shelf */
 #more{background:var(--red)}
@@ -177,7 +179,7 @@ footer{background:var(--ink);color:#fff;padding:26px var(--gut);display:flex;fle
 footer a{display:inline-block;padding:10px 0}footer nav{display:flex;flex-wrap:wrap;gap:0 26px}
 
 @media(max-width:860px){
-  .two,.trio,.rallytext,.pair{grid-template-columns:1fr}
+  .two,.trio,.rallytext{grid-template-columns:1fr}
   .rail a{display:none}
   .bar{inset:10px 10px auto;gap:8px;height:50px}.track,.bar .btn{height:50px;min-height:50px}.bar .btn{padding:0 15px;font-size:15px}
   .rail{left:22px;right:22px}
@@ -192,6 +194,7 @@ footer a{display:inline-block;padding:10px 0}footer nav{display:flex;flex-wrap:w
   #pops-quest{min-height:150vw}#pops-quest>img{height:120vw}#pops-quest::after{inset:60vw 0 0;background:linear-gradient(transparent,#28243a 56vw)}
   #pops-quest .wrap{grid-template-columns:1fr;padding-top:84vw}
   .phones{grid-template-columns:repeat(3,1fr)}
+  #mysa .grid{order:1}
   .pad .btn{width:52px;height:52px}.pad{max-width:270px}
   #rally .view::after{display:none}#rally h2{position:static;padding:30px var(--gut) 0}#rally .rallytext{padding-top:14px}#rally .pause{right:12px;top:12px}
   .ground{height:120px}#contact{padding-bottom:100px}
