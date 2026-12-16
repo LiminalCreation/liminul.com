@@ -1,5 +1,6 @@
 import { startHero } from './hero.js';
 import { startMerge, startCat } from './puzzles.js';
+import { startArt } from './art.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -30,6 +31,7 @@ document.fonts.load('100px "Bagel Fat One"').catch(() => {}).then(() => {
   document.documentElement.classList.add('js');
   window.hero = startHero({ hero: $('#top'), canvas: $('#top canvas'), hud: $('[data-hud]'), play, onWin: () => $('#rally').scrollIntoView() });
 });
+startArt(play);
 window.merge = startMerge($('#merge'), play); window.cat = startCat($('#cat'), play);
 
 /* the ball on the top bar */
