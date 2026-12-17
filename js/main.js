@@ -59,3 +59,13 @@ for (const box of $$('.view:has(video)')) {
 
 const copy = $('#copy');
 copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(copy.dataset.email); copy.textContent = 'Copied'; } catch { copy.textContent = copy.dataset.email; } setTimeout(() => copy.textContent = 'Copy email', 2200); });
+
+/* visitor counter (GoatCounter, no cookies): also count which game, store or contact link is clicked */
+const countClick = e => {
+  const a = e.target.closest('a[href^="http"], a[href^="mailto"], #copy'); if (!a || e.button > 1) return;
+  const name = $('b', a)?.textContent || a.textContent.trim(), sec = a.closest('section');
+  let sub = a.closest('.go'); while (sub && sub.tagName !== 'H3') sub = sub.previousElementSibling;   // the small heading right above, if there is one
+  const where = sub?.textContent || sec?.dataset.stop || (sec && $('h2', sec)?.textContent) || 'Footer';
+  window.goatcounter?.count?.({ event: true, path: 'click: ' + where + ' > ' + (a === copy ? 'Copy email' : name), title: a.href || 'Copy email' });
+};
+document.addEventListener('click', countClick, true); document.addEventListener('auxclick', countClick, true);
