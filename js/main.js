@@ -1,5 +1,5 @@
 import { startHero } from './hero.js';
-import { startMerge, startCat } from './puzzles.js';
+import { startMerge, startCat, startMysa } from './puzzles.js';
 import { startArt } from './art.js';
 import { startRodha2 } from './rodha2.js';
 import { startEgg } from './egg.js';
@@ -36,7 +36,7 @@ document.fonts.load('100px "Bagel Fat One"').catch(() => {}).then(() => {
 });
 startArt(play);
 window.race = startRodha2(play); window.egg = startEgg($('#balance'), play); window.glass = startGlass($('#uifx'), play);
-window.merge = startMerge($('#merge'), play); window.cat = startCat($('#cat'), play);
+window.merge = startMerge($('#merge'), play); window.cat = startCat($('#cat'), play); window.mysa = startMysa($('#mysa-toy'), play);
 
 /* the ball on the top bar */
 const rail = $('.rail'), roller = $('.roller'), stops = $$('[data-stop]').map(sec => {

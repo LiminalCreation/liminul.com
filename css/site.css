@@ -21,7 +21,7 @@ a{color:inherit}
 .go{display:flex;flex-wrap:wrap;gap:10px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border:var(--line) solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);font:700 17px/1 Figtree,system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:transform .18s cubic-bezier(.3,2.2,.5,1)}
 .btn.main{background:var(--ink);color:#fff}
-.btn:hover{transform:scale(1.04,.94)}.btn:active{transform:scale(1.1,.82)}
+.btn:hover{transform:scale(1.04,.94)}.btn:hover::after{content:"";position:absolute;inset:-12px}.btn:active{transform:scale(1.1,.82)}
 .dark .btn{border-color:#fff}.dark .btn.main{background:#fff;color:var(--ink)}.dark .btn:not(.main){background:transparent;color:#fff}
 .dark{color:#fff}
 .score b{display:block;font:400 clamp(64px,8vw,120px)/1.16 "Bagel Fat One",sans-serif}
@@ -65,7 +65,7 @@ kbd{display:inline-grid;place-items:center;min-width:36px;height:36px;padding:0 
 #race canvas:focus-visible,#balance canvas:focus-visible{outline-offset:-8px;box-shadow:none}
 .pick{display:grid;grid-template-columns:1fr auto;gap:22px 6vw;align-items:center;padding-block:clamp(28px,3.4vw,52px)}.pick h3{margin-bottom:8px}.pick p{max-width:32em}
 .faces{display:grid;grid-template-columns:repeat(7,64px);gap:10px}
-.faces button{position:relative;width:64px;height:64px;padding:0;border:0;border-radius:20px;background:rgb(255 255 255/.12);cursor:pointer;transition:transform .18s cubic-bezier(.3,2.2,.5,1)}
+.faces button{position:relative;width:64px;height:64px;padding:0;border:0;border-radius:20px;background:rgb(255 255 255/.12);cursor:pointer;transition:transform .16s ease-out}
 .faces button::before{content:"";position:absolute;inset:25% 22.7% 20% 22.3%;border-radius:50%;background:var(--c)}.faces .low::before{inset:29.2% 22.7% 15.8% 22.3%}
 .faces button::after{content:"";position:absolute;inset:0;background:url(../img/art/r2-faces.webp) calc(var(--x)*100%/6) calc(var(--y)*100%)/700% 200%}
 .faces button:hover{transform:scale(1.14)}.faces [aria-pressed=true]{background:#19d3ff;transform:scale(1.08)}
@@ -165,7 +165,14 @@ kbd{display:inline-grid;place-items:center;min-width:36px;height:36px;padding:0 
 #mysa{background:linear-gradient(#2fdcff,#b4cdff)}
 #mysa h2 img{width:min(100%,600px);margin-left:-14px}
 .grid{width:min(100%,520px);margin-inline:auto}
-.grid use{transition:scale .2s cubic-bezier(.3,2.2,.5,1);transform-box:fill-box;transform-origin:center}.grid use:hover{scale:1.14}
+#mysa-toy{display:grid;justify-items:center;gap:16px;text-align:center}#mysa-toy p{font-weight:700;min-height:3em;max-width:26em}#mysa-toy .grid{overflow:visible;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#mysa-toy .btn{width:auto}.place.on{cursor:pointer}.place:focus{outline:none}.place:focus-visible{stroke:#141414;stroke-width:5;box-shadow:none}
+.pc{pointer-events:none;transition:transform .28s cubic-bezier(.45,0,.3,1.25)}.pc .in{transition:transform .2s ease-out,opacity .2s ease-out}
+.pc.me .in{transform:scale(1.12)}.pc.hit .in{transform:scale(.72);opacity:.5}.pc.swap .in{transform:translateX(14px)}.pc.gone .in{transform:scale(0);opacity:0}
+.pc.bad .in{animation:scared .16s linear infinite alternate}@keyframes scared{from{transform:translateX(-3px) rotate(-4deg)}to{transform:translateX(3px) rotate(4deg)}}
+.pc.tip .in{animation:tip .5s ease-in-out infinite alternate}@keyframes tip{to{transform:translateY(-12px) scale(1.1)}}
+.ouch{animation:ouch .1s linear 5 alternate}@keyframes ouch{from{transform:translateX(-7px)}to{transform:translateX(7px)}}
+.win .pc .in{animation:crown .8s cubic-bezier(.3,1.6,.5,1) forwards}@keyframes crown{to{transform:scale(1.5) rotate(360deg)}}
 #uifx{background:#17111f}
 .glass{position:relative}.glass canvas{display:none;width:100%;height:clamp(440px,48vw,calc(100svh - 84px));user-select:none;-webkit-user-select:none;touch-action:pan-y}.glass img{width:100%;max-height:80vh;object-fit:cover}
 #uifx.on .glass canvas{display:block}#uifx.on .glass img{display:none}#uifx:not(.on) .try{display:none}
@@ -178,9 +185,9 @@ kbd{display:inline-grid;place-items:center;min-width:36px;height:36px;padding:0 
 .shelf{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(12px,1.5vw,22px)}.shelf .wide{grid-column:span 2}
 .shelf a{display:flex;flex-direction:column;height:100%;border:6px solid var(--ink);border-radius:28px;overflow:hidden;background:#fff;color:var(--ink);text-decoration:none;transition:transform .22s cubic-bezier(.3,2.2,.5,1)}
 .shelf li:nth-child(3n+1) a{transform:rotate(-1.4deg)}.shelf li:nth-child(3n+2) a{transform:rotate(1.1deg)}
-.shelf li a:hover,.shelf li a:focus-visible{transform:rotate(0) scale(1.05,1.02)}
+.shelf li:hover a,.shelf li a:focus-visible{transform:rotate(0) scale(1.05,1.02)}
 .shelf img{width:100%;aspect-ratio:1;object-fit:cover;border-bottom:6px solid var(--ink);transition:scale .35s cubic-bezier(.3,1.8,.5,1)}.shelf .wide img{aspect-ratio:auto;flex:1 1 0;min-height:0}
-.shelf a:hover img{scale:1.09}
+.shelf li:hover img{scale:1.09}
 .shelf a div{position:relative;background:#fff;padding:14px 16px 18px}
 .shelf b{display:block;font:400 clamp(21px,1.8vw,27px)/1.08 "Bagel Fat One",sans-serif;margin-bottom:6px}.shelf span{display:block;font-size:15px;line-height:1.35}
 
@@ -220,7 +227,7 @@ footer a{display:inline-block;padding:10px 0}footer nav{display:flex;flex-wrap:w
   #pops-quest .lead{max-width:none}#pops-quest>canvas{height:118vw}#pops-quest::after{display:none}#pops-quest{background:#1d1a2b}
   #pops-quest .wrap{grid-template-columns:1fr;padding-top:122vw}
   .phones{grid-template-columns:repeat(3,1fr)}
-  #mysa .grid{order:1}
+  #mysa-toy{order:1}
   .pad .btn{width:52px;height:52px}.pad{max-width:270px}
   #rally .view::after{display:none}#rally h2{position:static;padding:30px var(--gut) 0}#rally .rallytext{padding-top:14px}#rally .pause{right:12px;top:12px}
   .ground{height:120px}#contact{padding-bottom:100px}

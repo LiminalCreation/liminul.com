@@ -108,3 +108,69 @@ export function startCat(root, play) {
   controls(root, move, () => { if (!busy && past.length) { path.length = past.pop(); draw(); } }, () => { if (!busy) load(n); });
   load(0); return { move };
 }
+
+/* ---------- Mysa: a real level with the rules of the game ---------- */
+const MYSA = ['nvn#n', '+nnnh', 'nK<nn', 'nhnn#', 'nhnnn'];
+const ART = { n: 'm-n', h: 'm-lh', v: 'm-lv', '#': 'm-ar', '+': 'm-all', '<': 'm-sw', K: 'm-king' };
+const TELL = { n: 'Plain: it does nothing by itself.', h: 'Cyan: clears its whole row.', v: 'Cyan: clears its whole column.', '#': 'Red: clears everything around it.', '+': 'Green: clears the four next to it.', '<': 'Blue: swaps places with its left neighbour.', K: 'The king: never hit him.' };
+export function startMysa(root, play) {
+  const svg = root.querySelector('svg'), say = root.querySelector('p'), NS = 'http://www.w3.org/2000/svg', S = 5, START = say.textContent;
+  const el = (n, at, up) => { const e = document.createElementNS(NS, n); for (const k in at) e.setAttribute(k, at[k]); up?.append(e); return e; };
+  const at = (x, y) => y * S + x, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cells, past = [], busy = false, over = false, hover = -1, run = 0;
+
+  /* rules. A board is a list of 25 places, each empty or { k: kind, id } */
+  function fire(b, i, gone) {                     // returns false when the king is hit
+    const me = b[i], x = i % S, y = (i - x) / S; b[i] = null; gone.push(me); let ok = true;
+    const take = (j, wakes) => { const t = b[j]; if (!t) return; if (t.k === 'K') { ok = false; return; } if (t.k === 'n' || !wakes) { b[j] = null; gone.push(t); } else if (!fire(b, j, gone)) ok = false; };
+    if (me.k === '+') { if (y) take(i - S, 1); if (y < S - 1) take(i + S, 1); if (x) take(i - 1, 1); if (x < S - 1) take(i + 1, 1); }
+    if (me.k === 'h' || me.k === 'v') { const line = [...Array(S).keys()].map(n => me.k === 'h' ? at(n, y) : at(x, n)); for (const j of line) if (b[j] && 'nK'.includes(b[j].k)) take(j); for (const j of line) if (b[j] && b[j].k !== 'K') take(j, 1); }
+    if (me.k === '#') for (let dy = -1; dy < 2; dy++) for (let dx = -1; dx < 2; dx++) if (x + dx >= 0 && x + dx < S && y + dy >= 0 && y + dy < S) take(at(x + dx, y + dy));   // red clears the others without waking them
+    if (me.k === '<' && x && b[i - 1]) { b[i] = b[i - 1]; b[i - 1] = null; }
+    return ok;
+  }
+  function drop(b) { const o = Array(S * S).fill(null); for (let x = 0; x < S; x++) { let y = S - 1; for (let r = S - 1; r >= 0; r--) if (b[at(x, r)]) o[at(x, y--)] = b[at(x, r)]; } return o; }
+  function tap(b, i) {
+    const next = [...b], gone = []; if (b[i].k === '<') { if (!(i % S)) return null; [next[i], next[i - 1]] = [next[i - 1], next[i]]; return { next, gone, ok: true }; }
+    const ok = fire(next, i, gone); return { next, gone, ok };
+  }
+  const usable = c => c && !'nK'.includes(c.k), left = b => b.filter(Boolean).length;
+  function solve(b) {                             // shortest way to win, for the hint
+    const key = q => q.map(c => c ? c.k : '.').join(''), seen = new Set([key(b)]), line = [[b, -1]];
+    for (let n = 0; n < line.length && n < 4000; n++) { const [q, first] = line[n]; if (left(q) === 1) return first; q.forEach((c, i) => { if (!usable(c)) return; const r = tap(q, i); if (!r || !r.ok) return; const d = drop(r.next), k = key(d); if (!seen.has(k)) { seen.add(k); line.push([d, first < 0 ? i : first]); } }); }
+    return -1;
+  }
+
+  /* pieces move, the places you point at never do: so the hover cannot jitter */
+  for (const u of svg.querySelectorAll(':scope > use')) u.remove();
+  const layer = el('g', {}, svg), nodes = new Map(), places = [];
+  for (let i = 0; i < S * S; i++) { const r = el('rect', { x: i % S * 100, y: (i / S | 0) * 100, width: 100, height: 100, fill: 'transparent', class: 'place' }, svg); places.push(r);
+    r.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { hover = i; peek(); } }); r.addEventListener('pointerleave', () => { if (hover === i) { hover = -1; peek(); } });
+    r.addEventListener('focus', () => { if (r.matches(':focus-visible')) { hover = i; peek(); } }); r.addEventListener('blur', () => { if (hover === i) { hover = -1; peek(); } });
+    r.addEventListener('click', () => use(i)); r.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); use(i); } }); }
+  function draw() {
+    const here = new Set(); cells.forEach((c, i) => { const r = places[i]; r.classList.toggle('on', !!usable(c)); if (usable(c)) { r.setAttribute('tabindex', 0); r.setAttribute('role', 'button'); r.setAttribute('aria-label', TELL[c.k]); } else for (const a of ['tabindex', 'role', 'aria-label']) r.removeAttribute(a);
+      if (!c) return; here.add(c.id); let n = nodes.get(c.id); if (!n) { n = el('g', { class: 'pc' }, layer); const g = el('g', { class: 'in' }, n); el('use', { href: '#' + ART[c.k] }, g); nodes.set(c.id, n); } n.style.transform = `translate(${i % S * 100 + 50}px,${(i / S | 0) * 100 + 50}px)`; });
+    for (const [id, n] of nodes) if (!here.has(id)) { nodes.delete(id); n.classList.add('gone'); setTimeout(() => n.remove(), 260); }
+  }
+  function peek() {                               // what would happen if you clicked here
+    for (const n of nodes.values()) n.classList.remove('me', 'hit', 'bad', 'tip', 'swap'); if (busy || over) return;
+    const c = cells[hover]; if (!c) { say.textContent = START; return; } say.textContent = TELL[c.k]; if (!usable(c)) return; nodes.get(c.id).classList.add('me');
+    const r = tap(cells, hover); if (!r) { say.textContent = 'Blue has nowhere to go here.'; return; }
+    for (const g of r.gone) if (g !== c) nodes.get(g.id).classList.add('hit'); if (c.k === '<' && cells[hover - 1]) nodes.get(cells[hover - 1].id).classList.add('swap');
+    if (!r.ok) { nodes.get(cells.find(q => q && q.k === 'K').id).classList.add('bad'); say.textContent = 'Careful, this one hits the king!'; }
+  }
+  const later = (f, ms) => { const mine = run; setTimeout(() => { if (mine === run) f(); }, calm ? 60 : ms); };
+  function use(i) {
+    const c = cells[i]; if (busy || over || !c) return; if (!usable(c)) { say.textContent = TELL[c.k]; return; }
+    const r = tap(cells, i); if (!r) { play('click'); say.textContent = 'Blue has nowhere to go here.'; return; }
+    past.push(cells); busy = true; for (const n of nodes.values()) n.classList.remove('me', 'hit', 'bad', 'tip', 'swap'); cells = r.next; draw(); play(r.ok ? (c.k === '<' ? 'click' : 'jump') : 'die');
+    if (!r.ok) { svg.classList.add('ouch'); say.textContent = 'You hit the king! One step back.'; later(() => { svg.classList.remove('ouch'); busy = false; undo(); }, 1100); return; }
+    later(() => { cells = drop(cells); draw(); later(() => { busy = false; if (left(cells) === 1) { over = true; svg.classList.add('win'); say.textContent = 'Solved in ' + past.length + (past.length === 1 ? ' move!' : ' moves!') + ' The real game has 30 levels.'; play('win'); } else if (!cells.some(usable)) { over = true; say.textContent = 'No moves left. Press Undo or Restart.'; } else peek(); }, 300); }, c.k === '<' ? 260 : 220);
+  }
+  function undo() { if (busy || !past.length) return; run++; cells = past.pop(); over = false; svg.classList.remove('win', 'ouch'); draw(); peek(); }
+  function restart() { run++; past = []; busy = over = false; svg.classList.remove('win', 'ouch'); let id = run * 100; cells = [...MYSA.join('')].map(k => ({ k, id: ++id })); draw(); peek(); }
+  function hint() { if (busy || over) return; const i = solve(cells); for (const n of nodes.values()) n.classList.remove('tip'); if (i < 0) { say.textContent = 'You cannot win from here. Press Undo.'; return; } nodes.get(cells[i].id).classList.add('tip'); say.textContent = 'Try the one that is jumping. ' + TELL[cells[i].k]; }
+  const DO = { hint, undo, restart }; for (const b of root.querySelectorAll('[data-do]')) b.addEventListener('click', () => { if (b.dataset.do !== 'hint') play('click'); DO[b.dataset.do](); });
+  restart(); return { cells: () => cells.map(c => c ? c.k : '.').join(''), solve: () => solve(cells), state: () => ({ busy, over, moves: past.length }) };
+}
