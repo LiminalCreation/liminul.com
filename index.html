@@ -45,13 +45,14 @@
 
 <section class="world dark" id="rodha-2" data-stop="Rodha 2">
   <h2 class="sr">Rodha 2</h2>
-  <picture class="cover"><source media="(max-width:700px)" srcset="img/rodha2-cover-tall.webp" width="800" height="1200"><img src="img/rodha2-cover.webp" alt="Rodha 2 cover: three one-eyed balls race over a giant saw" width="1920" height="1080"></picture>
+  <div class="cover"><picture><source media="(max-width:700px)" srcset="img/rodha2-cover-tall.webp" width="800" height="1200"><img src="img/rodha2-cover.webp" alt="Rodha 2 cover: three one-eyed balls race over a giant saw" width="1920" height="1080"></picture><canvas class="live" aria-hidden="true"></canvas></div>
   <div class="wrap trio">
     <div><p class="lead">The sequel to Rodha, out since September 2026. Bounce through saws, lasers and turrets, or race your friends to the end.</p>
     <div class="go"><a class="btn main" href="https://www.coolmathgames.com/0-rodha-2">Play on Coolmath Games</a><a class="btn" href="https://www.crazygames.com/game/rodha-2-fra">Play on CrazyGames</a><a class="btn" href="https://apps.apple.com/us/app/rodha-2/id6761003188">App Store</a><a class="btn" href="https://play.google.com/store/apps/details?id=com.liminalcreations.rodhatwo">Google Play</a></div></div>
     <p class="score"><b>9.4/10</b> from 1,249 votes on CrazyGames</p>
   </div>
-  <div class="strip duo"><img src="img/rodha2-1.webp" alt="Rodha 2 gameplay: the ball jumps between spiked wheels and a purple laser" loading="lazy" width="1600" height="739"><img src="img/rodha2-4.webp" alt="Rodha 2 gameplay: the ball jumps towards turning boxes with saws inside" loading="lazy" width="1600" height="739"></div>
+  <div id="race"><canvas tabindex="0" role="button" aria-label="A short race with Rodha 2 skins. Press Space to start, then Space to jump."></canvas>
+    <div class="wrap pick"><div><h3>Race the others</h3><p>Pick a skin from the game, then tap or press Space to jump. Jump over the low saws and roll under the high ones.</p></div><div class="faces" role="group" aria-label="Pick a skin"></div></div></div>
 </section>
 
 <section class="world" id="glitch" data-stop="Glitch">
@@ -97,8 +98,12 @@
 
 <section class="world" id="eggcident" data-stop="Eggcident">
   <div class="wrap"><p class="won"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 8h28v18a14 14 0 0 1-28 0zM18 14H8c0 10 4 15 11 16M46 14h10c0 10-4 15-11 16M32 40v10M20 55h24" fill="#ffd60a" stroke="#141414" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Winner, BYOG Game Jam 2025<br>(entered under its first name, Lash It)</span></p>
-  <h2>Eggcident</h2><p class="lead">Two wobbly wheels, one very fragile egg. Get it to the nest. Made with Ashish Gawale.</p>
-  <div class="go"><a class="btn main" href="https://liminalcreations.itch.io/eggcident">Play on itch.io</a></div>
+  <h2 class="rainbow"><i aria-hidden="true">Eggcident</i><i aria-hidden="true">Eggcident</i><i aria-hidden="true">Eggcident</i><i aria-hidden="true">Eggcident</i><i aria-hidden="true">Eggcident</i><span>Eggcident</span></h2><p class="lead">Two wobbly wheels, one very fragile egg. Get it to the nest. Made with Ashish Gawale.</p>
+  <div class="go"><a class="btn main" href="https://liminalcreations.itch.io/eggcident">Play on itch.io</a></div></div>
+  <div id="balance"><canvas tabindex="0" role="img" aria-label="A small balancing game: two round birds carry an egg on a stick to the nest"></canvas>
+    <div class="wrap"><div class="go"><button class="btn" data-roll="left" aria-label="Roll left"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn" data-hop="0">Left bird hops</button><button class="btn" data-hop="1">Right bird hops</button><button class="btn" data-roll="right" aria-label="Roll right"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    <p class="tip">Hold an arrow to roll. Tap a bird to make it hop. Do not drop the egg.</p></div></div>
+  <div class="wrap real"><h3>And this is the real game</h3>
   <div class="view frame"><video muted loop playsinline preload="none" poster="img/egg-poster.webp" data-src="video/eggcident.mp4" aria-label="Eggcident gameplay"></video><button class="btn pause">Play video</button></div></div>
 </section>
 
@@ -110,10 +115,10 @@
 </section>
 
 <section class="world dark" id="uifx">
-  <div class="wrap two">
-    <div><h2>Translucent UI FX</h2><p class="lead">I make tools too. This one gives Unity 6 games liquid glass UI, and it runs the interface in Poetry of Pace: Rally.</p><div class="go"><a class="btn main" href="https://assetstore.unity.com/packages/3d/gui/translucent-ui-fx-liquid-glass-smart-fusion-for-urp-371772">Unity Asset Store</a></div></div>
-    <img src="img/uifx.webp" alt="Translucent UI FX: glass shapes bending the words Liquid Glass" loading="lazy" width="1200" height="630">
-  </div>
+  <h2 class="sr">Translucent UI FX</h2>
+  <div class="glass"><canvas aria-hidden="true"></canvas><img src="img/uifx.webp" alt="Translucent UI FX: glass shapes bending the words Liquid Glass" loading="lazy" width="1200" height="630"></div>
+  <div class="wrap trio"><div><p class="lead">I make tools too. This one gives Unity 6 games liquid glass UI, and it runs the interface in Poetry of Pace: Rally.</p><div class="go"><a class="btn main" href="https://assetstore.unity.com/packages/3d/gui/translucent-ui-fx-liquid-glass-smart-fusion-for-urp-371772">Unity Asset Store</a></div></div>
+  <div class="try"><p>Drag the glass. Shapes melt together when they touch. This is a small web copy of the effect.</p><div class="looks go" role="group" aria-label="Glass look"></div></div></div>
 </section>
 
 <section class="world" id="more" data-stop="More jam games">

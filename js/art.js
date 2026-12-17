@@ -1,23 +1,25 @@
 /* The moving covers. Each one is a canvas that only runs while it is on screen. */
 const TAU = Math.PI * 2, { sin, cos, PI, min, max, abs, floor } = Math;
-const mix = (a, b, k) => a + (b - a) * k, clamp = (v, a = 0, b = 1) => min(b, max(a, v));
-const rnd = n => { const s = sin(n * 127.1 + 11.7) * 43758.5453; return s - floor(s); };
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const pic = name => { const i = new Image(); i.decoding = 'async'; i.src = `img/art/${name}.webp`; return i; };
-const ok = i => i.complete && i.naturalWidth;
+export const mix = (a, b, k) => a + (b - a) * k, clamp = (v, a = 0, b = 1) => min(b, max(a, v));
+export const rnd = n => { const s = sin(n * 127.1 + 11.7) * 43758.5453; return s - floor(s); };
+export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const pic = name => { const i = new Image(); i.decoding = 'async'; i.src = `img/art/${name}.webp`; return i; };
+export const ok = i => i.complete && i.naturalWidth;
 
-function scene(canvas, draw, { still = 1, pics = [], onTap } = {}) {
+export function scene(canvas, draw, { still = 1, pics = [], onTap } = {}) {
   if (!canvas) return;
-  const c = canvas.getContext('2d'), ptr = { x: 0, y: 0, on: false }; let w = 0, h = 0, seen = false, raf = 0, last = 0, t = still;
+  const c = canvas.getContext('2d'), ptr = { x: 0, y: 0, on: false }; let w = 0, h = 0, seen = false, raf = 0, last = 0, t = still, awake = !calm;
   const paint = dt => { if (!w) return; const d = canvas.width / w; c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h); draw(c, w, h, t, dt, ptr); };
   const tick = now => { raf = 0; const dt = min(.05, (now - last) / 1000 || 0); last = now; t += dt; paint(dt); if (seen) raf = requestAnimationFrame(tick); };
+  const wake = () => { if (seen && awake && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
   new ResizeObserver(() => { const r = canvas.getBoundingClientRect(), d = min(2, devicePixelRatio || 1); w = r.width; h = r.height; canvas.width = w * d; canvas.height = h * d; paint(0); }).observe(canvas);
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !calm && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }, { rootMargin: '80px' }).observe(canvas);
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }, { rootMargin: '80px' }).observe(canvas);
   for (const p of pics) p.addEventListener('load', () => paint(0));
   const at = e => { const r = canvas.getBoundingClientRect(); ptr.x = e.clientX - r.left; ptr.y = e.clientY - r.top; };
   const area = canvas.closest('section');
   area.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { at(e); ptr.on = true; } }); area.addEventListener('pointerleave', () => ptr.on = false);
   if (onTap) canvas.addEventListener('click', e => { at(e); onTap(ptr, w, h); if (calm) paint(0); });
+  return { paint: () => paint(0), go: () => { awake = true; wake(); } };   // go(): someone pressed play, so move even if motion is reduced
 }
 
 /* ---------- Glitch ---------- */
